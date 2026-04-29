@@ -1,0 +1,55 @@
+### Customer login
+POST http://localhost:8000/api/login
+Origin: http://localhost:3000
+Content-Type: application/json
+
+{
+  "email": "customer@carequeue.test",
+  "password": "Customer@123",
+  "role": "customer"
+}
+
+### Authenticated customer profile
+GET http://localhost:8000/api/me
+Origin: http://localhost:3000
+Authorization: Bearer {{customer_token}}
+
+### Create appointment as customer
+POST http://localhost:8000/api/appointments
+Origin: http://localhost:3000
+Authorization: Bearer {{customer_token}}
+Content-Type: application/json
+
+{
+  "name": "Rohan Customer",
+  "email": "customer@carequeue.test",
+  "phone": "+91 98765 43210",
+  "preferred_datetime": "2026-05-05T10:30",
+  "reason": "Need a secure API appointment flow review."
+}
+
+### Admin login
+POST http://localhost:8000/api/login
+Origin: http://localhost:3000
+Content-Type: application/json
+
+{
+  "email": "admin@carequeue.test",
+  "password": "Admin@123",
+  "role": "admin"
+}
+
+### Admin appointment list
+GET http://localhost:8000/api/admin/appointments
+Origin: http://localhost:3000
+Authorization: Bearer {{admin_token}}
+
+### Forbidden check: customer token on admin route
+GET http://localhost:8000/api/admin/appointments
+Origin: http://localhost:3000
+Authorization: Bearer {{customer_token}}
+
+### CORS denial check
+GET http://localhost:8000/api/me
+Origin: https://evil.example
+Authorization: Bearer {{admin_token}}

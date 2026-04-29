@@ -21,11 +21,20 @@ spl_autoload_register(function (string $class): void {
 require dirname(__DIR__) . '/app/Support/helpers.php';
 
 use App\Controllers\AdminController;
+use App\Controllers\ApiController;
 use App\Controllers\AppointmentController;
 use App\Controllers\AuthController;
+use App\Core\Cors;
 use App\Core\Router;
 
 $router = new Router();
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+
+if (str_starts_with($path, '/api') && ($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    Cors::enforce();
+    http_response_code(204);
+    exit;
+}
 
 $router->get('/', [AuthController::class, 'home']);
 $router->get('/login/customer', [AuthController::class, 'showCustomerLogin']);
@@ -44,4 +53,12 @@ $router->get('/admin/appointments/export', [AdminController::class, 'export']);
 $router->get('/admin/appointments/show', [AdminController::class, 'show']);
 $router->post('/admin/appointments/update', [AdminController::class, 'update']);
 
-$router->dispatch($_SERVER['REQUEST_METHOD'], parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
+$router->post('/api/login', [ApiController::class, 'login']);
+$router->get('/api/me', [ApiController::class, 'me']);
+$router->post('/api/appointments', [ApiController::class, 'createAppointment']);
+$router->get('/api/appointments/mine', [ApiController::class, 'myAppointments']);
+$router->get('/api/admin/appointments', [ApiController::class, 'adminAppointments']);
+$router->get('/api/admin/appointments/show', [ApiController::class, 'adminAppointment']);
+$router->post('/api/admin/appointments/update', [ApiController::class, 'updateAppointment']);
+
+$router->dispatch($_SERVER['REQUEST_METHOD'], $path);

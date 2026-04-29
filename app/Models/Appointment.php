@@ -9,13 +9,14 @@ class Appointment
 {
     public const STATUSES = ['Pending', 'Approved', 'Rejected', 'Rescheduled'];
 
-    public static function create(array $data): void
+    public static function create(array $data): int
     {
         $sql = 'INSERT INTO appointments
             (user_id, name, email, phone, preferred_datetime, reason, status, created_at)
             VALUES (:user_id, :name, :email, :phone, :preferred_datetime, :reason, "Pending", NOW())';
 
-        Database::connection()->prepare($sql)->execute([
+        $pdo = Database::connection();
+        $pdo->prepare($sql)->execute([
             'user_id' => $data['user_id'],
             'name' => trim($data['name']),
             'email' => strtolower(trim($data['email'])),
@@ -23,6 +24,8 @@ class Appointment
             'preferred_datetime' => str_replace('T', ' ', $data['preferred_datetime']) . ':00',
             'reason' => trim($data['reason']),
         ]);
+
+        return (int) $pdo->lastInsertId();
     }
 
     public static function forUser(int $userId): array
@@ -37,6 +40,15 @@ class Appointment
     {
         $statement = Database::connection()->prepare('SELECT a.*, u.name AS customer_name FROM appointments a JOIN users u ON u.id = a.user_id WHERE a.id = :id');
         $statement->execute(['id' => $id]);
+        $appointment = $statement->fetch();
+
+        return $appointment ?: null;
+    }
+
+    public static function findForUser(int $id, int $userId): ?array
+    {
+        $statement = Database::connection()->prepare('SELECT * FROM appointments WHERE id = :id AND user_id = :user_id LIMIT 1');
+        $statement->execute(['id' => $id, 'user_id' => $userId]);
         $appointment = $statement->fetch();
 
         return $appointment ?: null;

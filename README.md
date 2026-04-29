@@ -13,6 +13,9 @@ CareQueue is a small PHP appointment booking system made for an internship-level
 - Appointment detail page with status update, admin note, and suggested reschedule time
 - CSV export for admin records
 - CSRF protection and password hashing
+- JWT bearer-token APIs with role-based access control
+- IP and user-based API rate limiting with quota headers
+- Strict CORS allow-list for trusted frontend origins
 
 ## Tech Stack
 
@@ -24,16 +27,39 @@ CareQueue is a small PHP appointment booking system made for an internship-level
 ## Setup
 
 1. Copy `.env.example` to `.env` and update database credentials.
-2. Create a MySQL database named `carequeue_appointments`.
-3. Run the SQL in `database/migrations/001_create_tables.sql`.
-4. Run the SQL in `database/seeders/demo_users.sql`.
-5. Start the app from the project folder:
+2. Set `JWT_SECRET` in `.env` to a long random secret before using the API.
+3. Create a MySQL database named `carequeue_appointments`.
+4. Run the SQL in `database/migrations/001_create_tables.sql`.
+5. Run the SQL in `database/seeders/demo_users.sql`.
+6. Start the app from the project folder:
 
 ```bash
 php -S localhost:8000 -t public
 ```
 
-6. Open `http://localhost:8000`.
+7. Open `http://localhost:8000`.
+
+## API Prototype
+
+Login and receive a bearer token:
+
+```bash
+curl -X POST http://localhost:8000/api/login \
+  -H "Origin: http://localhost:3000" \
+  -H "Content-Type: application/json" \
+  -d "{\"email\":\"admin@carequeue.test\",\"password\":\"Admin@123\",\"role\":\"admin\"}"
+```
+
+Call a protected admin endpoint:
+
+```bash
+curl http://localhost:8000/api/admin/appointments \
+  -H "Origin: http://localhost:3000" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+See detailed security behavior in `docs/security-architecture.md`.
+Ready-to-run HTTP client examples are in `docs/api-security-prototype.http`.
 
 ## Demo Accounts
 

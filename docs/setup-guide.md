@@ -15,7 +15,7 @@ Then run these files in order:
 
 ## Environment
 
-Copy `.env.example` to `.env` and update values if your MySQL username or password is different.
+Copy `.env.example` to `.env` and update values if your MySQL username or password is different. Set a strong `JWT_SECRET` before testing API login.
 
 ## Run
 

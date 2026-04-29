@@ -23,3 +23,13 @@ CREATE TABLE appointments (
     INDEX idx_appointments_status (status),
     INDEX idx_appointments_preferred_datetime (preferred_datetime)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE rate_limits (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    rate_key VARCHAR(191) NOT NULL UNIQUE,
+    requests INT UNSIGNED NOT NULL DEFAULT 0,
+    window_start INT UNSIGNED NOT NULL,
+    expires_at INT UNSIGNED NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_rate_limits_expires_at (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
